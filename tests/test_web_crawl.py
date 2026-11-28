@@ -44,6 +44,19 @@ def test_dns_validation_and_tls_identity(monkeypatch):
     assert seen == ['example.com', 'example.com']
 
 
+def test_tls_preserves_hostname_for_positional_bio_arguments():
+    context = fetch.PinnedTLS('example.com')
+    connection = context.wrap_bio(ssl.MemoryBIO(), ssl.MemoryBIO(), False, '93.184.216.34')
+    assert connection.server_hostname == 'example.com'
+
+
+def test_tls_preserves_hostname_for_positional_socket_arguments():
+    context = fetch.PinnedTLS('example.com')
+    with socket.socket() as sock:
+        with context.wrap_socket(sock, False, False, True, '93.184.216.34') as connection:
+            assert connection.server_hostname == 'example.com'
+
+
 def test_fetch_pins_ip_and_blocks_redirect_before_request(monkeypatch):
     requested = []
     monkeypatch.setattr(fetch, 'resolve', lambda host: '93.184.216.34')
