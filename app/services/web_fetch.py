@@ -81,13 +81,14 @@ class PinnedTLS(ssl.SSLContext):
         self.hostname = hostname
         self.load_default_certs()
 
-    def wrap_socket(self, *args, **kwargs):
-        kwargs['server_hostname'] = self.hostname
-        return super().wrap_socket(*args, **kwargs)
+    def wrap_socket(self, sock, server_side=False, do_handshake_on_connect=True,
+                    suppress_ragged_eofs=True, server_hostname=None, session=None):
+        return super().wrap_socket(sock, server_side=server_side, do_handshake_on_connect=do_handshake_on_connect,
+            suppress_ragged_eofs=suppress_ragged_eofs, server_hostname=self.hostname, session=session)
 
-    def wrap_bio(self, *args, **kwargs):
-        kwargs['server_hostname'] = self.hostname
-        return super().wrap_bio(*args, **kwargs)
+    def wrap_bio(self, incoming, outgoing, server_side=False, server_hostname=None, session=None):
+        return super().wrap_bio(incoming, outgoing, server_side=server_side,
+            server_hostname=self.hostname, session=session)
 
 
 def retry_after(value):
